@@ -8,7 +8,7 @@ abstract: >-
   amendments, search records, screening decisions, extraction and quality forms,
   inter-rater reliability checks, and scripts that recompute the counts reported
   in the article.
-version: "1.0"
+version: "2.0"
 authors:
   - given-names: "Vanderson S. de O. L."
     family-names: Sampaio
