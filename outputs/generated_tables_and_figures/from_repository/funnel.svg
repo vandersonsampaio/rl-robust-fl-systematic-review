@@ -3,11 +3,11 @@
 <rect x="330" y="10" width="370.0" height="28" fill="#4a78b5"/>
 <text x="706.0" y="29.040000000000003">77</text>
 <text x="322" y="67.04" text-anchor="end">Some non-learned policy</text>
-<rect x="330" y="48" width="216.2" height="28" fill="#4a78b5"/>
-<text x="552.2" y="67.04">45</text>
+<rect x="330" y="48" width="211.4" height="28" fill="#4a78b5"/>
+<text x="547.4" y="67.04">44</text>
 <text x="322" y="105.04" text-anchor="end">Fixed action, heuristic or oracle</text>
-<rect x="330" y="86" width="110.5" height="28" fill="#4a78b5"/>
-<text x="446.5" y="105.04">23</text>
+<rect x="330" y="86" width="105.7" height="28" fill="#4a78b5"/>
+<text x="441.7" y="105.04">22</text>
 <text x="322" y="143.04" text-anchor="end">Heuristic on the same signal</text>
 <rect x="330" y="124" width="28.8" height="28" fill="#4a78b5"/>
 <text x="364.8" y="143.04">6</text>

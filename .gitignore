@@ -1,3 +1,10 @@
 __pycache__/
 *.pyc
 .DS_Store
+
+# Supplementary material: only the inputs of scripts/supplement_tables.py are versioned;
+# the LaTeX source, the generated fragments and the build files are not
+/supplementary/*
+!/supplementary/README.md
+!/supplementary/data/
+!/supplementary/translations/

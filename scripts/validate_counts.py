@@ -61,36 +61,36 @@ E = rows('extraction/main_corpus.csv')
 check('studies in the main synthesis', len(E), 77)
 check('peer-reviewed studies', sum(1 for r in E if r['peer_reviewed'].strip().upper().startswith('S')), 73)
 cat = Counter(r['rq2_category'] for r in E)
-check('RQ2: no non-learned comparison', cat['none'], 32)
-check('RQ2: some non-learned comparison', len(E) - cat['none'], 45)
+check('RQ2: no non-learned comparison', cat['none'], 33)
+check('RQ2: some non-learned comparison', len(E) - cat['none'], 44)
 # any comparison with a fixed action, a heuristic or an oracle (the oracle does not set the category, A27)
 strong = sum(1 for r in E if r['rq2_category'] in ('fixed action', 'same-signal heuristic', 'different-signal heuristic', 'oracle')
              or r['rq2_has_oracle'] == 'S')
-check('RQ2: fixed action, heuristic or oracle', strong, 23)
+check('RQ2: fixed action, heuristic or oracle', strong, 22)
 check('RQ2: same-signal heuristic', cat['same-signal heuristic'], 6)
-check('RQ2: fixed action that is a defense', cat['fixed action'], 9)
+check('RQ2: fixed action that is a defense', cat['fixed action'], 8)
 check('RQ2: oracle as the only reference', cat['oracle'], 1)
 check('RQ2: studies with an oracle comparison', sum(r['rq2_has_oracle'] == 'S' for r in E), 3)
 check('RQ2: different-signal heuristic', cat['different-signal heuristic'], 6)
 closest = [r for r in E if r['rq2_category'] in ('same-signal heuristic', 'fixed action')]
 res = Counter(r['rq2_closest_result'] for r in closest)
-check('RQ2: closest comparisons', len(closest), 15)
-check('RQ2: ties among closest comparisons', res['tie'], 7)
-check('RQ2: wins among closest comparisons', res['narrow win'] + res['clear win'], 8)
+check('RQ2: closest comparisons', len(closest), 14)
+check('RQ2: closest comparisons with a consistent advantage', res['consistent advantage'], 10)
+check('RQ2: closest comparisons without a consistent advantage', res['no consistent advantage'], 4)
 
 # ------------------------------------------------------------------ quality (Table QA aggregate)
 Q = {r['id']: r for r in rows('extraction/quality_assessment.csv')}
-expected_qa = {1: (38, 20, 19), 2: (13, 12, 52), 3: (7, 0, 70), 4: (9, 3, 65), 5: (15, 30, 32),
+expected_qa = {1: (38, 20, 19), 2: (13, 12, 52), 3: (7, 0, 70), 4: (9, 3, 65), 5: (14, 30, 33),
                6: (2, 72, 3), 7: (22, 47, 8), 8: (10, 16, 51), 9: (5, 15, 57)}
 for i, exp in expected_qa.items():
     c = Counter(Q[r['id']][f'QA{i}'] for r in E)
     check(f'QA{i} S/P/N', (c['S'], c['P'], c['N']), exp)
 score = {'S': 1, 'P': 0.5, 'N': 0}
 tot = [sum(score[Q[r['id']][f'QA{i}']] for i in range(1, 10)) for r in E]
-check('quality: mean score (2 decimals)', round(statistics.mean(tot), 2), 2.97)
+check('quality: mean score (2 decimals)', round(statistics.mean(tot), 2), 2.95)
 check('quality: median score', statistics.median(tot), 3.0)
 check('quality: maximum score', max(tot), 8.5)
-check('quality: studies with score >= 5', sum(1 for t in tot if t >= 5), 8)
+check('quality: studies with score >= 5', sum(1 for t in tot if t >= 5), 7)
 same = [r['id'] for r in E if r['rq2_category'] == 'same-signal heuristic']
 check('same-signal studies with QA2 = S', sum(1 for i in same if Q[i]['QA2'] == 'S'), 1)
 
@@ -135,11 +135,30 @@ check_agreement('agreement quality (round 1)', [r['r1'] for r in q1], [r['r2_rou
 q2 = [r for r in qual if r['r2'] in ('S', 'P', 'N')]
 check_agreement('agreement quality (round 2)', [r['r1'] for r in q2], [r['r2'] for r in q2], (223, 0.794, 0.67))
 
+# supplement only (S8.3): the 16 studies scored in both rounds and the complementary outcome check (A30)
+q3 = [r for r in q2 if r['r2_round1']]
+check_agreement('supplement: quality, 16 repeated studies (round 2)', [r['r1'] for r in q3], [r['r2'] for r in q3], (140, 0.779, 0.65))
+oc = [r for r in rows('reliability/outcome_check_closest.csv') if r['r2'] in ('A', 'N')]
+check_agreement('supplement: outcome of closest comparisons', [r['r1'] for r in oc], [r['r2'] for r in oc], (13, 0.769, 0.42))
+
+# supplement only (S8.3): round-2 disagreements by final category, and agreement on the comparison type
+back = {'same-signal heuristic': 'mesmo', 'fixed action': 'fixa', 'different-signal heuristic': 'outro',
+        'random': 'aleatoria', 'partial ablation': 'parcial', 'oracle': 'oraculo', 'none': 'nenhuma'}
+corpus = {r['id']: r for r in rows('extraction/main_corpus.csv')}
+final = {i: back[r['rq2_category']] for i, r in corpus.items()}
+dis = [r for r in coded if r['r1_before_consensus'] != r['r2'] and r['id'] in final]
+check('supplement: RQ2 disagreements, final category = R2', sum(final[r['id']] == r['r2'] for r in dis), 9)
+check('supplement: RQ2 disagreements, final category = R1', sum(final[r['id']] == r['r1_before_consensus'] for r in dis), 11)
+z = [r for r in coded if final.get(r['id']) in ('mesmo', 'fixa')]
+check_agreement('supplement: comparison type, closest comparisons', [r['r1_before_consensus'] for r in z], [r['r2'] for r in z], (13, 0.692, 0.52))
+z = [r for r in coded if final.get(r['id']) in ('mesmo', 'fixa', 'outro') or corpus.get(r['id'], {}).get('rq2_has_oracle') == 'S']
+check_agreement('supplement: comparison type, fixed/heuristic/oracle', [r['r1_before_consensus'] for r in z], [r['r2'] for r in z], (21, 0.619, 0.53))
+
 # ------------------------------------------------------------------ report
 width = max(len(c[0]) for c in checks)
 fail = 0
 for label, value, expected, ok in checks:
     fail += not ok
     print(f"{'OK  ' if ok else 'FAIL'} {label:<{width}}  {value}" + ('' if ok else f'  (paper: {expected})'))
-print(f'\n{len(checks) - fail} of {len(checks)} checks match the paper.')
+print(f'\n{len(checks) - fail} of {len(checks)} checks match the paper and supplement.')
 sys.exit(1 if fail else 0)

@@ -68,6 +68,16 @@ Classifique pelo **sentido de melhora de cada métrica**: maior acurácia é mel
 | **vitória clara** | vantagem acima de cerca de 6 p.p., ou diferença grande em outra métrica |
 | **derrota** | a referência supera o agente |
 
+*Atualização (A28, 18/12/2026):* para as comparações mais próximas (mesmo sinal ou ação fixa), os resultados acima foram substituídos por códigos de direção, sem corte de magnitude. A tabela anterior é a que o R2 usou e a que vale para a concordância.
+
+| resultado (A28) | critério |
+|---|---|
+| **vantagem consistente** | o agente supera a referência na métrica principal em todas as condições sob ataque relatadas |
+| **sem vantagem consistente** | resultado igual ou desfavorável em pelo menos uma condição sob ataque |
+| **indeterminado** | os números disponíveis não permitem nenhum dos dois códigos |
+
+Condições sem ataque e métricas secundárias vão para as notas. Se o estudo traz mais de um algoritmo de RL, o código se refere ao de melhor resultado, e os demais ficam nas notas. A direção não indica significância estatística nem, por si só, contribuição do aprendizado.
+
 **Métrica principal (A21).** É a utilidade do modelo global sob ataque, no conjunto de teste completo (acurácia, AUC, F1 da tarefa, MSE). Há duas exceções:
 - **ataque dirigido:** em backdoor ou troca de rótulo para uma classe-alvo, se o estudo mede o efeito do ataque (ASR, acurácia na classe atacada), essa métrica é a principal, porque a acurácia geral dilui o efeito;
 - **sem comparação em utilidade:** se o estudo não compara o agente e a referência na utilidade, vale a métrica da própria decisão do agente (F1 de detecção, CJR, fração de maliciosos selecionados).

@@ -2,14 +2,15 @@
 
 ## Scripts that run on this repository
 
-These four scripts need only Python 3.9 or later and its standard library.
+These five scripts need only Python 3.9 or later and its standard library.
 
 | script | what it does |
 |---|---|
 | `validate_counts.py` | recomputes the counts reported in the paper (PRISMA flow, RQ2 categories and closest comparisons, QA1–QA9 distributions and totals, RQ7, inter-rater agreement) from the CSV files and compares each one with the reported value; exits with status 1 on any mismatch |
 | `tables.py` | regenerates the summary tables (corpus by year, peer review, RQ2 categories, closest comparisons, quality aggregate and totals) in `outputs/generated_tables_and_figures/from_repository/` |
 | `figures.py` | regenerates the data of the evidence funnel and of the quality heatmap and draws both as SVG in the same folder |
-| `sensitivity.py` | recomputes the central RQ2 and quality counts under alternative readings and under R2's coding, and writes `reliability/sensitivity_analysis.md`; repository version of `pipeline/sensibilidade.py`, updated for amendment A27 |
+| `sensitivity.py` | recomputes the central RQ2 and quality counts under alternative readings and under R2's coding, and writes `reliability/sensitivity_analysis.md`; repository version of `pipeline/sensibilidade.py`, updated for amendments A27 and A28 |
+| `supplement_tables.py` | writes the long tables of the supplementary PDF to `supplementary/generated/` and the study index to `extraction/study_index.csv`, using the English renderings in `supplementary/translations/` |
 
 ## pipeline/
 

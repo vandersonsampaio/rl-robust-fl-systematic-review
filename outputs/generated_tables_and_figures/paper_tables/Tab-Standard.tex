@@ -11,9 +11,9 @@
     \multicolumn{4}{@{}l}{\emph{Level 1. Establish the incremental contribution of learning}} \\
 
     M1 &
-    Compare against non-learned policies using the same signal and action space, including a signal-based heuristic and a validation-selected fixed action; declare the baseline set $\mathcal{B}$ and how each baseline was selected or tuned &
+    Compare non-learned policies with matched decision-time information and action space: include a heuristic and a validation-selected fixed action; report $\mathcal{B}$, baseline design, tuning, selection and costs &
     Estimate $\widehat{\Delta}_{\mathrm{L}}(\mathcal{B})$ against informative non-learned controls &
-    Six with a same-signal heuristic; nine with a defensive fixed action; none with both \\
+    Six with a same-signal heuristic; eight with a defensive fixed action; none with both \\
 
     M2 &
     Report $\widehat{\Delta}_{\mathrm{L}}(\mathcal{B},T)$ at multiple predefined evaluation horizons &
@@ -23,7 +23,7 @@
     M3 &
     Evaluate the learned--non-learned comparison involving the M1 controls across multiple paired seeds and report comparison-level uncertainty using confidence intervals or statistical tests, with multiplicity correction when applicable &
     Whether the observed difference is stable across runs and supported beyond run-to-run variation &
-    Among the 15 comparisons involving either M1 control, one uses at least three seeds and reports comparison-level variability; none applies a statistical test to the comparison \\
+    Among the 14 comparisons involving either M1 control, one uses at least three seeds and reports comparison-level variability; none applies a statistical test to the comparison \\
 
     M4 &
     Keep test data and malicious-client labels unavailable to reward computation, policy inputs, model selection, and update verification unless explicitly part of the deployment setting &
@@ -31,7 +31,8 @@
     Thirty-eight fully comply \\
 
     M5 &
-    Report the effective learning budget in algorithm-appropriate units, including transitions, updates or gradient steps, episodes, and exploration schedules as applicable &
+    Report the effective learning budget in algorithm-appropriate units, including
+    interactions, policy or reward-estimate updates, gradient steps, episodes, and exploration schedules as applicable &
     Whether the learning opportunity can be quantified and reproduced &
     Twenty-two fully calculable; 47 partially calculable \\
 
@@ -55,8 +56,8 @@
     Ten include strong baselines from both families considered \\
 
     M9 &
-    Report signal requirements and isolate the computational and operational cost of the learning component &
-    Resource requirements and potential privacy exposure introduced by the defense &
+    Report information requirements, privacy threats, and deployment constraints, and isolate the cost of learning &
+    Resource requirements, potential privacy exposure, and deployment feasibility &
     Numerical computational cost reported in 41; agent-training cost rarely isolated \\
 
     M10 &

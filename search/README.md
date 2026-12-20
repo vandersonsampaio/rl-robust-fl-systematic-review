@@ -4,6 +4,7 @@
 |---|---|
 | `search_strings.md` | final strings S1, S2a and S2b per database, number of records per database and string, and the string of the separate search for related reviews |
 | `search_log.csv` | every search run, in order: preliminary runs of September 27, validation runs, final runs of September 28, the Web of Science string (not run) and the deduplication step |
+| `prisma_s_checklist.csv` | the 16 PRISMA-S items with their status (reported, not applicable, not performed) and where each is reported; rendered as Table S3.4 of the supplementary material by `scripts/supplement_tables.py` |
 | `reference_set.csv` | reference set used to validate S1 (Q1–Q5 and the boundary controls B1, B2) and the outcome of each study |
 | `reference_set_validation.md` | how S1 and S2 were validated: diagnosis of the original S1, the revised blocks, the arXiv API limitation and the split of S2 into S2a and S2b |
 | `arxiv_queries/` | exact queries sent to the arXiv API (`string_arxiv_revisada_all.txt` for S1, `string_arxiv_s2_revisada.txt` for S2a, `string_arxiv_s2b.txt` for S2b) |

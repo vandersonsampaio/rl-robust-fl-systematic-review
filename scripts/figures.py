@@ -7,6 +7,7 @@ The figures in the paper are drawn with TikZ/pgfplots (outputs/generated_tables_
 these SVG files show the same data. Only the Python standard library is required.
 """
 import csv
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -48,24 +49,39 @@ for k, (label, n) in enumerate(steps):
             f'<text x="{left + w + 6:.1f}" y="{y + bar * 0.68}">{n}</text>']
 (OUT / 'funnel.svg').write_text('\n'.join(svg + ['</svg>']) + '\n', encoding='utf-8')
 
-# ------------------------------------------------------------------ quality heatmap (studies ordered by total)
-score = {'S': 1.0, 'P': 0.5, 'N': 0.0}
-ids = sorted(Q, key=lambda i: (-sum(score[Q[i][f'QA{c}']] for c in range(1, 10)), i))
+# ------------------------------------------------------------------ quality heatmap (Figure 5)
+# The column order is the one of the figure in the paper, read from its LaTeX source; studies are labelled by
+# their reference number in the paper, as in the figure. The CSV keeps the study identifiers.
+fig5 = (OUT.parent / 'paper_figures' / 'Fig-Heatmap.tex').read_text(encoding='utf-8')
+ids = re.findall(r'\\cite\{((?:V2|SB)-\d+)\}', fig5)
+if sorted(ids) != sorted(Q):
+    raise SystemExit('Fig-Heatmap.tex and quality_assessment.csv do not list the same studies')
+ref = {r['id']: r['paper_reference'] for r in rows('extraction/study_index.csv')}
 with open(OUT / 'quality_heatmap.csv', 'w', newline='', encoding='utf-8') as f:
     w = csv.writer(f, lineterminator='\n')
     w.writerow(['criterion'] + ids)
     for c in range(1, 10):
         w.writerow([f'QA{c}'] + [Q[i][f'QA{c}'] for i in ids])
-cell, top, lft = 11, 70, 50
-color = {'S': '#1f6f3f', 'P': '#9cc9a8', 'N': '#f2f2f2'}
-svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{lft + cell * len(ids) + 20}" height="{top + cell * 9 + 20}" font-family="sans-serif" font-size="10">']
-for j, i in enumerate(ids):
-    x = lft + j * cell + cell * 0.7
-    svg.append(f'<text transform="translate({x:.1f},{top - 4}) rotate(-90)">{i.replace("V2-", "")}</text>')
-for c in range(1, 10):
-    y = top + (c - 1) * cell
-    svg.append(f'<text x="{lft - 6}" y="{y + cell * 0.8}" text-anchor="end">QA{c}</text>')
-    for j, i in enumerate(ids):
-        svg.append(f'<rect x="{lft + j * cell}" y="{y}" width="{cell - 1}" height="{cell - 1}" fill="{color[Q[i][f"QA{c}"]]}"/>')
+cell, lft, label, gap = 18, 50, 40, 34
+color = {'S': '#1F4E8C', 'P': '#8DB0DE', 'N': '#EEF2F7'}
+half = (len(ids) + 1) // 2
+panels = [ids[:half], ids[half:]]
+height = len(panels) * (gap + cell * 9 + label) + 30
+svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{lft + cell * half + 20}" height="{height}" font-family="sans-serif" font-size="11">']
+first = 1
+for p, group in enumerate(panels):
+    top = p * (gap + cell * 9 + label) + gap
+    svg.append(f'<text x="{lft}" y="{top - 10}" font-weight="bold">Studies {first}\u2013{first + len(group) - 1}</text>')
+    first += len(group)
+    for c in range(1, 10):
+        y = top + (c - 1) * cell
+        svg.append(f'<text x="{lft - 6}" y="{y + cell * 0.7:.1f}" text-anchor="end">QA{c}</text>')
+        for j, i in enumerate(group):
+            svg.append(f'<rect x="{lft + j * cell}" y="{y}" width="{cell - 1}" height="{cell - 1}" fill="{color[Q[i][f"QA{c}"]]}"/>')
+    for j, i in enumerate(group):
+        svg.append(f'<text transform="translate({lft + j * cell + cell * 0.7:.1f},{top + cell * 9 + 6}) rotate(-90)" text-anchor="end">[{ref[i]}]</text>')
+for k, (v, name) in enumerate((('S', 'Meets (1)'), ('P', 'Partially meets (0.5)'), ('N', 'Does not meet/not reported (0)'))):
+    svg += [f'<rect x="{lft + k * 190}" y="{height - 22}" width="12" height="12" fill="{color[v]}" stroke="#999" stroke-width="0.5"/>',
+            f'<text x="{lft + k * 190 + 18}" y="{height - 12}">{name}</text>']
 (OUT / 'quality_heatmap.svg').write_text('\n'.join(svg + ['</svg>']) + '\n', encoding='utf-8')
 print('written to', OUT.relative_to(ROOT))

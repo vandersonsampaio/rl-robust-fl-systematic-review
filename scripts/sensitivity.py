@@ -7,7 +7,8 @@ Usage: python scripts/sensitivity.py
 Output: reliability/sensitivity_analysis.md
 Only the Python standard library is required. This is the repository version of
 scripts/pipeline/sensibilidade.py, updated for amendment A27 (the oracle no longer sets the category
-when another admissible reference exists, and SARA, V2-0111, is a tie with the best fixed rule).
+when another admissible reference exists) and A28 (outcomes of the closest comparisons coded by
+direction, not by magnitude).
 """
 import csv
 import statistics as st
@@ -34,14 +35,17 @@ CAT = {'none': 'none', 'same-signal heuristic': 'same', 'fixed action': 'fixed',
        'random': 'random', 'partial ablation': 'partial', 'oracle': 'oracle'}
 R2CAT = {'nenhuma': 'none', 'mesmo': 'same', 'fixa': 'fixed', 'outro': 'other', 'aleatoria': 'random',
          'parcial': 'partial', 'oraculo': 'oracle'}
-RESULT = {'tie': 'tie', 'narrow win': 'narrow', 'clear win': 'clear'}
-R2RESULT = {'empate': 'tie', 'estreita': 'narrow', 'clara': 'clear'}
+RESULT = {'consistent advantage': 'adv', 'no consistent advantage': 'no'}
+# R2 coded with the magnitude categories in force before A28
+R2RESULT = {'empate': 'no', 'estreita': 'adv', 'clara': 'adv'}
 
 base = {k: CAT[r['rq2_category']] for k, r in E.items()}
 RES = {k: RESULT[r['rq2_closest_result']] for k, r in E.items() if r['rq2_closest_result']}
 # R1's results for the two studies whose category was revised to partial ablation in favour of R2 (A21);
 # they matter only in scenarios that move V2-3243 back to the closest comparisons
-RES.update({'V2-3243': 'clear', 'V2-3331': 'narrow'})
+RES.update({'V2-3243': 'adv', 'V2-3331': 'adv'})
+# V2-4812 left the closest comparisons in A30; its result matters only in F5 and F7
+RES['V2-4812'] = 'adv'
 ORACLE = {k for k, r in E.items() if r['rq2_has_oracle'] == 'S'}
 NO_TEST = set()  # no study applies a statistical test to its comparison with the same-signal heuristic (R1)
 
@@ -59,7 +63,7 @@ def counts(cat, res, test):
         'same signal with >= 3 seeds and variability': sum(1 for k in same if Q[k]['QA2'] == 'S'),
         'statistical test on the comparison': sum(1 for k in same if k in test),
         'closest comparisons': len(closest),
-        'ties': sum(1 for k in closest if res.get(k) == 'tie'),
+        'no consistent advantage': sum(1 for k in closest if res.get(k) == 'no'),
         'closest without a classified result': sum(1 for k in closest if k not in res),
     }
 
@@ -78,15 +82,19 @@ S['F3. V2-4059 and V2-0835: heuristics treated as same-signal'] = (
     scenario(**{'V2-4059': 'same', 'V2-0835': 'same'}), RES, NO_TEST)
 S['F4. Power-of-Choice (V2-0542, V2-1140, V2-1199, V2-3215) not counted as a heuristic (random remains)'] = (
     scenario(**{k: 'random' for k in ('V2-0542', 'V2-1140', 'V2-1199', 'V2-3215')}), RES, NO_TEST)
-S['F5. Broad definition: external aggregators count as non-learned policies (group C of A14)'] = (
+S['F5. Broad definition: external aggregators count as non-learned policies (group C of A14; V2-4812)'] = (
     scenario(**{k: 'fixed' for k in ('V2-1042', 'V2-1185', 'V2-0918', 'V2-1231', 'V2-3175', 'V2-1001', 'V2-0530',
-                                     'V2-3494')}), RES, NO_TEST)
+                                     'V2-3494', 'V2-4812')}), RES, NO_TEST)
 S['F6. Comparisons rejected at reconciliation accepted (V2-0922, V2-1229)'] = (
     scenario(**{'V2-0922': 'random', 'V2-1229': 'random'}), RES, NO_TEST)
-res_o1 = dict(RES, **{k: 'tie' for k, v in RES.items() if v == 'narrow'})
-S['O1. Narrow wins (up to about 6 points, no variability) treated as ties'] = (base, res_o1, NO_TEST)
-res_o2 = dict(RES, **{'V2-1327': 'narrow', 'V2-2103': 'narrow', 'V2-4540': 'narrow'})
-S['O2. Ties in which some metric favours the agent treated as wins'] = (base, res_o2, NO_TEST)
+S['F7. V2-4812: hand-tuned ClipMed accepted as a fixed action (coding before A30)'] = (
+    scenario(**{'V2-4812': 'fixed'}), RES, NO_TEST)
+res_o1 = dict(RES, **{k: 'no' for k in ('V2-1327', 'V2-1179', 'V2-0111')})
+S['O1. Outcome rule in force before A28 (ties up to about 1 point, no-attack regime included)'] = (base, res_o1, NO_TEST)
+res_o2 = dict(RES, **{k: 'adv' for k in ('V2-2103', 'V2-4540', 'V2-4789')})
+S['O2. One favourable metric or condition against the same reference counts as an advantage'] = (base, res_o2, NO_TEST)
+res_o3 = dict(RES, **{k: 'no' for k in ('V2-1102', 'SB-03', 'V2-0973', 'V2-0351', 'V2-1327', 'V2-1179', 'V2-0111')})
+S['O3. Advantages of up to about 6 points not counted'] = (base, res_o3, NO_TEST)
 # R2's "fixed action (no defense)" counts as no comparison (A20); "?" keeps R1's category
 r2cat = dict(base, **{k: 'none' if r['r2_no_defense'] == 'S' else R2CAT[r['r2']] for k, r in R2.items() if r['r2'] in R2CAT})
 r2res = {k: R2RESULT[r['r2_result']] for k, r in R2.items() if r['r2_result'] in R2RESULT}
@@ -94,14 +102,14 @@ r2test = {k for k, r in R2.items() if r['r2_test'] == 'S'}
 S["R2. R2's categories and results (codebook v2) before consensus"] = (r2cat, r2res, r2test)
 S['X1. Most favourable to learning (F2 + F3 + O2)'] = (
     scenario(**{'V2-3243': 'same', 'V2-4059': 'same', 'V2-0835': 'same'}), res_o2, NO_TEST)
-S['X2. Least favourable to learning (F1 + O1)'] = (
-    scenario(**{'V2-1102': 'fixed', 'V2-0973': 'fixed'}), res_o1, NO_TEST)
+S['X2. Least favourable to learning (F1 + O3)'] = (
+    scenario(**{'V2-1102': 'fixed', 'V2-0973': 'fixed'}), res_o3, NO_TEST)
 
 CONCLUSIONS = {
     'A': ('most studies do not compare with a same-signal heuristic', lambda k: k['same-signal heuristic'] < len(E) / 2),
     'B': ('fewer than 1/4 of the studies use a same-signal heuristic', lambda k: k['same-signal heuristic'] < len(E) / 4),
     'C': ('no same-signal comparison has a statistical test', lambda k: k['statistical test on the comparison'] == 0),
-    'D': ('there are ties among the closest comparisons', lambda k: k['ties'] > 0),
+    'D': ('the agent lacks a consistent advantage in at least one closest comparison', lambda k: k['no consistent advantage'] > 0),
     'E': ('fewer than 10% of the studies compare with the same signal using >= 3 seeds and variability',
           lambda k: k['same signal with >= 3 seeds and variability'] < len(E) / 10),
 }

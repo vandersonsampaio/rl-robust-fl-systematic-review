@@ -1,6 +1,6 @@
 \begin{table*}[!htbp]
   \centering
-  \caption{Studies comparing learned agents with non-learned reference policies under attack ($n = 23$).}
+  \caption{Studies comparing learned agents with non-learned reference policies under attack ($n = 22$).}
   \label{tab:qp2}
   \footnotesize
   \setlength{\tabcolsep}{3pt}
@@ -9,7 +9,7 @@
     >{\raggedright\arraybackslash}p{2.2cm}
     >{\raggedright\arraybackslash}X
     >{\raggedright\arraybackslash}X
-    >{\raggedright\arraybackslash}p{2.7cm}
+    >{\raggedright\arraybackslash}p{2.9cm}
     @{}}
     \toprule
     Study & Reference & Result & Runs in the comparison \\
@@ -19,80 +19,75 @@
 
     \cite{V2-2103}
     & Equal weights over the same six signals
-    & Ties in accuracy (64.32 vs.\ 64.35); wins only in detection F1
+    & Similar accuracy (64.32 vs. 64.35), higher detection F1
     & 3 seeds, mean $\pm$ SD \\
 
     \cite{V2-4540}
     & Score-based selection
-    & Ties; the score matches or exceeds the hybrid agent in all three regimes
+    & Lower accuracy under attack (87.3 vs. 88.1)
     & Not reported \\
 
     \cite{V2-1102}
     & Static threshold of 0.5 applied to the same score
-    & Wins by a small margin (0.89 vs.\ 0.86 at $k=5$; 0.68 vs.\ 0.62 at $k=10$)
+    & Higher accuracy (0.89 vs. 0.86 at $k=5$, 0.68 vs. 0.62 at $k=10$)
     & 15 runs, mean only \\
 
     FedCHO~\cite{SB-03}
     & Similarity-based weighting (heuristic branch)
-    & Wins by a small margin (61.6 vs.\ 58.5)
+    & Higher accuracy (61.64 vs. 58.47)
     & Multiple seeds (number not reported), mean $\pm$ SD \\
 
     \cite{V2-0973}
     & Static reputation threshold
-    & Wins by a small margin (0.96 vs.\ 0.92)
+    & Higher accuracy (0.96 vs. 0.92)
     & Not reported \\
 
     \cite{V2-0351}
     & Direct reputation-based selection
-    & Wins by a small margin (1--6 pp in error rate)
+    & Lower error rate (1--6 pp)
     & Not reported \\
 
     \midrule
-    \multicolumn{4}{@{}l}{\emph{Fixed action that is itself a defense (9)}} \\
+    \multicolumn{4}{@{}l}{\emph{Fixed action that is itself a defense (8)}} \\
 
     \cite{V2-1179}
     & Fixed $\phi$ set to 0 and 1
-    & Ties with the best fixed $\phi$ for each regime
+    & Higher accuracy under attack (1.1--1.8 pp)
     & Not reported \\
 
     \cite{V2-1327}
     & Fixed weight using the same filter
-    & Ties under poisoning ($\approx$1 pp); wins for rare labels
+    & Higher poisoned-label accuracy (0.9--2.2 pp)
     & Mean $\pm$ SD; number of runs not reported \\
 
     FedStrategist~\cite{V2-4789}
     & Each rule (arm) evaluated in isolation
-    & Ties or loses, depending on the regime
+    & Mixed results (44.31 vs. 44.39 at $\alpha=10$)
     & 1 run \\
 
     pFedMARL~\cite{V2-0350}
     & Fixed personalization weight (local-only training)
-    & Loses in local F1 in all three scenarios
+    & Lower in local F1 in all three scenarios
     & Not reported \\
-
-    Meta-SG~\cite{V2-4812}
-    & Manually tuned fixed parameters
-    & Wins (single run)
-    & 1 run \\
 
     DTAG-FL~\cite{V2-2573}
     & Fixed rules
-    & Wins (single run, 12 rounds)
+    & Higher final accuracy (0.429 vs. 0.179)
     & 1 run \\
 
     SARA~\cite{V2-0111}
     & Each rule (Krum, TrimmedMean, Median) used in isolation
-    & Ties; comparable to the best fixed rule in each regime
+    & Higher final accuracy (2--6 pp)
     & Not reported \\
 
     \cite{V2-0160}
     & Static policy
-    & Wins
+    & Lower ASR (0.24 vs. 0.418, 0.21 vs. 0.397)
     & Not reported \\
 
     HiAudit~\cite{V2-1130}
     & Auditing all clients with a single method
-    & Wins (CJR $>0.9$ vs.\ 0.55--0.60)
+    & Higher CJR ($>0.9$ vs. 0.55–0.60)
     & 100 runs, mean only \\
 
     \midrule

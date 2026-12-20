@@ -1,0 +1,16 @@
+id,r1,r2,r2_conditional,final,r2_comparator,r2_source,note
+V2-0111,A,N,,A,best fixed rule (Median or Krum),round 2 values,R2 read equal values from the curves under the periodic attack and under the pretense attack on MNIST; the coordinates of the figures give +2 to +6 points at the last epoch
+V2-0160,A,A,,A,static policy,round 2 values,
+V2-0350,N,?,N,N,none eligible,full-text reading,"R2 found no non-learned policy in the action space of the agent and coded N if local-only training is accepted; it is accepted, because lambda = 0 belongs to the action space"
+V2-0351,A,A,,A,direct selection by reputation,round 2 values,
+V2-0973,A,A,,A,static reputation threshold,round 2 values,
+V2-1102,A,A,,A,static reputation threshold,full-text reading,
+V2-1130,A,A,,A,random audit; no audit,full-text reading,same code with different references; the advantage over the fixed model-only audit (MAO) holds at every proportion of malicious clients
+V2-1179,A,A,,A,fixed weight (phi = 1),full-text reading,
+V2-1327,A,A,,A,fixed weight (1/6),round 2 values,
+V2-2103,N,A,,N,equal-weight rule,full-text reading,different main metric: R2 used detection F1 (61.70 vs. 36.43) and recorded N for the accuracy of the global model (64.32 vs. 64.35)
+V2-2573,A,N,,A,fixed aggregation rules,full-text reading,"R2 counted a transient collapse at round 8, with equal accuracy, as a condition; the final accuracy is 0.429 vs. 0.179. R2 also considers these rules external"
+V2-4540,N,N,,N,score-based selection,full-text reading,
+V2-4789,N,N,,N,best fixed rule,round 2 values,
+V2-4812,A,NC,N,excluded,none eligible,full-text reading,"R2 considers all references external aggregators and codes N if they are accepted; ClipMed is not structurally admissible, and the study leaves the closest comparisons"
+SB-03,A,A,,A,similarity-weighted rule,round 2 values,

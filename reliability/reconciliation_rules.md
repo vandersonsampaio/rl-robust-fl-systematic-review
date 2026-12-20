@@ -2,7 +2,7 @@
 
 ## Reviewers and rounds
 
-R1 (the first author) screened all records, assessed all full texts, extracted all data and scored quality. R2 (the second reviewer) checked samples blindly in two rounds. In round 1, R2 worked without a written codebook. In round 2, R2 worked with the written codebook and the full texts. Agreement is always computed against R1's coding **before** consensus. The summary is in `interrater_agreement.csv`, and the decision-level data are in the files listed there.
+R1 (the first author) screened all records, assessed all full texts, extracted all data and scored quality. R2 (the second reviewer) checked samples blindly in two rounds. In round 1, R2 worked without a written codebook and, for the stage-2, RQ2 and quality checks, only from the spreadsheet (titles, abstracts and bibliographic data), without the full texts (A29). The agreement of those three checks therefore does not compare two full-text assessments. In round 2, R2 worked with the written codebook and the full texts. Agreement is always computed against R1's coding **before** consensus. The summary is in `interrater_agreement.csv`, and the decision-level data are in the files listed there.
 
 | round | check | files |
 |---|---|---|
@@ -10,6 +10,7 @@ R1 (the first author) screened all records, assessed all full texts, extracted a
 | 1 | stage 1: blind random sample of 811 records, 20% of 4,054, rounded up and drawn among the 4,034 records outside calibration with a fixed seed (A13) | `stage1_blind_sample.csv`, `stage1_sample_key.csv` |
 | 1 | stage 2: 36 exclusions and 16 inclusions; RQ2 of the 52 studies with comparisons; quality of 16 studies (A16) | `r2_round1_*.csv`, `stage2_consensus.csv` |
 | 2 | blind recoding of RQ2 (same 52 studies) and quality (26 studies: the 16 from round 1 and 10 new ones) with the written codebook (A19) | `r2_round2_*.csv`, `r2_round2_sample_key.csv` |
+| post | outcome (A/N/?) of the 15 closest comparisons, after consensus and outside the blind rounds (A30) | `outcome_check_closest.csv` |
 
 During stage 1, a one-row offset was found in 145 consecutive R2 decisions. The decisions were realigned, R2 decided the skipped row again, and the original spreadsheet was kept by the authors (A13).
 
@@ -48,15 +49,19 @@ In terms of the paper's notation, the admissible class Π₀ contains policies w
 
 The oracle is outside Π₀, so it does not displace an admissible reference: it sets the category only when it is the only reference, and any oracle comparison is still recorded (`rq2_has_oracle`). Before amendment A27, the oracle came right after the same-signal heuristic. That earlier order is the one used to compute the R1 × R2 agreement.
 
-**Result of the comparison** (closest comparisons only):
+**Result of the comparison** (closest comparisons only, A28):
 
 | result | criterion |
 |---|---|
-| tie | difference up to about 1 percentage point in the main metric in some regime, or the agent does not beat the reference in every regime; a loss is counted with ties |
-| narrow win | the agent leads by more than about 1 and up to about 6 percentage points |
-| clear win | the agent leads by more than about 6 percentage points, or by a large margin in another metric |
+| consistent advantage | the agent beats the reference on the main metric in every reported attack condition |
+| no consistent advantage | an equal or unfavorable result in at least one attack condition |
+| undetermined | the numbers available support neither code |
 
-These definitions are refined by A21:
+Conditions without attack are described but not coded. When a study reports several RL algorithms, the code refers to the best one. The code gives direction only: it implies neither statistical significance nor a contribution of learning.
+
+Until A28 (December 18, 2026) the codes were magnitude-based: *tie* (up to about 1 percentage point in some regime, or the agent does not beat the reference in every regime; losses included), *narrow win* (about 1 to 6 points) and *clear win* (more than about 6 points, or a large margin in another metric). R2 coded with those categories, and `r2_round2_rq2_agreement.csv` keeps them.
+
+These rules of A21 still apply:
 
 - **Numbers prevail over text.** The authors' wording decides only when there are no legible numbers or the difference is within the reading error of a figure.
 - **Main metric.** The main metric is the utility of the global model under attack. Under a targeted attack, it is the attack metric (ASR or accuracy on the attacked class). If the agent and the reference are not compared on utility, it is the metric of the agent's own decision.
@@ -83,6 +88,7 @@ These definitions are refined by A21:
 | `stage2_consensus.csv` | stage-2 disagreements and the final decision |
 | `r2_round1_*.csv` | R2's round-1 coding (codes only) |
 | `r2_round2_*_agreement.csv` | R1 (before and after consensus) and R2 codes, side by side, per study or per study × criterion |
+| `outcome_check_closest.csv` | complementary check of the outcome of the 15 closest comparisons (A30): codes of R1 and R2 (A, N, ?, NC = no eligible comparator), reference used by R2, final decision, source of the code and point of divergence |
 | `sensitivity_analysis.md` | sensitivity analysis of the RQ2 and quality counts |
 | `r2_round2_sample_key.csv` | studies in the round-2 samples and their stratum |
 | `codebook/` | written codebook (R1 copy, R2 copy as sent, R1 edge cases), in Portuguese |

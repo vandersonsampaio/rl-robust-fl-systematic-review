@@ -9,7 +9,7 @@ All searches were run on **September 28, 2026**, covering January 1, 2017 to the
 | S2b | RQ7: audits and evaluations of robust FL | 455 | 292 | 120 | 159 | 1,026 |
 | **total** | | **4,875** | **1,202** | **268** | **235** | **6,580** |
 
-Web of Science was planned as a complementary source but was not searched (amendment A5).
+Web of Science, listed in the protocol as an optional complementary source, was not searched (amendment A5).
 
 ## S1: RL- and bandit-based FL defenses
 
@@ -48,10 +48,11 @@ AND ("All Metadata":byzantine OR "All Metadata":poisoning OR "All Metadata":back
 
 ### ACM Digital Library (2017–2026)
 
-The interface did not accept OR between fields. The query below was therefore run twice, once restricted to Abstract (89 records) and once to Title (7 records), and Keywords was not used (amendment A5).
+The interface did not accept OR between fields. The three blocks were therefore run once restricted to Abstract and once restricted to Title, and Keywords was not searched (amendment A5).
 
 ```
-(Title:(A) OR Abstract:(A) OR Keyword:(A)) AND (Title:(B) OR Abstract:(B) OR Keyword:(B)) AND (Title:(C) OR Abstract:(C) OR Keyword:(C))
+Query 1 (89 records):  Abstract:(A) AND Abstract:(B) AND Abstract:(C)
+Query 2 (7 records):   Title:(A) AND Title:(B) AND Title:(C)
 A = "federated learning" OR "federated optimization" OR "federated averaging"
 B = reinforcement OR bandit* OR multiarmed OR RL OR DRL OR MARL OR "Q-learning" OR "Q learning" OR DQN OR DDQN
     OR DDPG OR TD3 OR PPO OR "actor-critic" OR "actor critic" OR "policy gradient" OR "policy learning"
@@ -78,7 +79,21 @@ AND ( "federated learning" OR "robust aggregation" OR byzantine ) )
 AND PUBYEAR > 2016
 ```
 
-The same blocks were run in IEEE Xplore (All Metadata syntax) and ACM DL (by field). The arXiv query is in `arxiv_queries/string_arxiv_s2_revisada.txt`.
+IEEE Xplore and ACM DL (2017–2026) used the same terms. In IEEE Xplore every term carried the `"All Metadata":` prefix, as in S1 (written `<R>` below; 148 records). In ACM DL the blocks were run by field, as in S1: Abstract returned 52 records and Title none.
+
+```
+IEEE Xplore:  ("All Metadata":<R>) AND ("All Metadata":<V>) AND ("All Metadata":<F>)
+ACM DL:       Abstract:(R) AND Abstract:(V) AND Abstract:(F)     [Title: same blocks, 0 records]
+R = reinforcement OR bandit* OR multiarmed OR RL OR DRL OR MARL OR "Q-learning" OR "Q learning" OR DQN OR DDPG
+    OR TD3 OR PPO OR "actor-critic" OR "actor critic" OR "policy gradient" OR "policy learning"
+    OR "policy optimization" OR "upper confidence bound" OR UCB OR "Thompson sampling"
+V = ablation OR "random policy" OR "fixed policy" OR "heuristic baseline" OR "simple baseline*" OR reproducib*
+    OR "sanity check" OR "random selection" OR "random baseline" OR "fixed action" OR "static policy"
+    OR "heuristic policy" OR "heuristic selection" OR replicat* OR reimplement*
+F = "federated learning" OR "robust aggregation" OR byzantine
+```
+
+The arXiv query is in `arxiv_queries/string_arxiv_s2_revisada.txt`.
 
 ## S2b: audits and evaluations of robust FL (RQ7)
 
@@ -90,7 +105,19 @@ AND ( reproducib* OR "sanity check" OR "simple baseline*" OR benchmark* OR "empi
 AND PUBYEAR > 2016
 ```
 
-The same blocks were run in IEEE Xplore and ACM DL. The arXiv query is in `arxiv_queries/string_arxiv_s2b.txt`.
+IEEE Xplore and ACM DL used the same terms, written as for S2a: IEEE Xplore returned 292 records; ACM DL returned 116 on Abstract and 4 on Title.
+
+```
+IEEE Xplore:  ("All Metadata":<F>) AND ("All Metadata":<T>) AND ("All Metadata":<E>)
+ACM DL:       Abstract:(F) AND Abstract:(T) AND Abstract:(E)     [116 records]
+              Title:(F) AND Title:(T) AND Title:(E)              [4 records]
+F = "federated learning"
+T = poisoning OR byzantine OR backdoor OR "robust aggregation"
+E = reproducib* OR "sanity check" OR "simple baseline*" OR benchmark* OR "empirical evaluation" OR pitfall*
+    OR revisit* OR rethink* OR "fair comparison" OR systematization OR SoK
+```
+
+The arXiv query is in `arxiv_queries/string_arxiv_s2b.txt`.
 
 ## Search for related reviews (positioning only)
 
